@@ -1,5 +1,5 @@
+import '../domain/types.dart';
 import 'bytes.dart';
-import 'types.dart';
 
 /// Reads a native FLAC stream whose `fLaC` marker sits at [start].
 ///

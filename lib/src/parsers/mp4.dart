@@ -1,5 +1,5 @@
+import '../domain/types.dart';
 import 'bytes.dart';
-import 'types.dart';
 
 /// `ftyp` major brands of still-image formats that share the ISO base media
 /// file format with audio and video (HEIF, AVIF, JPEG 2000, CR3).

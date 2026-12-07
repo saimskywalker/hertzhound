@@ -32,6 +32,21 @@ CI runs these on the minimum supported SDK (3.8.0) and on stable, with
 of `dart format .`. It also runs the web-safe tests in Chrome
 (`dart test --platform chrome`) and `dart run example/main.dart`.
 
+## Where the code lives
+
+| Path | What is there |
+|---|---|
+| `lib/src/domain/` | `AudioFormat`, `AudioProbe` and the other public value types |
+| `lib/src/parsers/` | `ByteReader`, the chunk walker, and one parser per format |
+| `lib/src/sniffing/` | the `sniff*` functions and the async driver |
+| `lib/src/reporting/` | the text the CLI prints |
+| `lib/src/io/` | `sniffFile`, `sniffFileSync` and `PlaybackAliases`, the only code that uses `dart:io` |
+| `bin/hertzhound.dart` | the CLI: arguments, output and exit codes |
+
+A folder only imports from the folders above it in this table;
+`test/architecture_test.dart` checks that, and that nothing opens a network
+connection.
+
 ## AI-assisted contributions
 
 Using AI tools is fine; please just be open about it.
