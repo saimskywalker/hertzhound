@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
+import '../domain/types.dart';
 import 'bytes.dart';
-import 'types.dart';
 
 /// Layer III bitrates in kbit/s by bitrate index (ISO/IEC 11172-3 and
 /// 13818-3). Index 0 ("free format") and 15 (forbidden) are rejected.

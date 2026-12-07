@@ -17,7 +17,9 @@
 /// ```
 library;
 
-export 'src/sniff.dart'
+export 'src/domain/types.dart'
+    show AudioFormat, AudioProbe, DurationAccuracy, ProbeNote, extensionOf;
+export 'src/sniffing/sniff.dart'
     show
         ReadAt,
         ReadAtSync,
@@ -25,5 +27,3 @@ export 'src/sniff.dart'
         sniffReader,
         sniffReaderSync,
         sniffStream;
-export 'src/types.dart'
-    show AudioFormat, AudioProbe, DurationAccuracy, ProbeNote, extensionOf;

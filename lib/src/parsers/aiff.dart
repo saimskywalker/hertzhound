@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import '../domain/types.dart';
 import 'bytes.dart';
 import 'chunks.dart';
-import 'types.dart';
 
 /// AIFF-C compression types whose frames all have the same size, given by
 /// the `COMM` sample size, so the sound data can be cross-checked against the

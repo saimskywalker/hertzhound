@@ -16,7 +16,8 @@ page explains the main types and how they fit together.
 Every function returns an `AudioProbe` and never throws on bad bytes
 (unknown bytes give `AudioFormat.unknown`). The one exception is I/O:
 `sniffFile` and `sniffFileSync` throw a `FileSystemException` when the file
-cannot be opened, because a missing file is not an unknown format.
+cannot be opened, because a missing file is not an unknown format. They also
+refuse a named pipe (FIFO), which could otherwise block forever.
 
 | Function | Source |
 |---|---|
@@ -72,4 +73,7 @@ hertzhound ~/Downloads/*.mp3
 ```
 
 The exit code is 0 when every name tells the truth, 1 if any extension lies,
-and 2 if a file cannot be read (or on a usage error).
+and 2 if a file cannot be read (or on a usage error, or when the output is
+closed early, as in `hertzhound *.mp3 | head -1`). Control characters in a
+file name are printed as escapes such as `\n` and `\u{1b}`, and a leading
+`::` as `\u{3a}:`, so names cannot drive the terminal or a CI log.

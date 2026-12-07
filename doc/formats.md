@@ -14,5 +14,5 @@ packet count rather than a frame count (it is for `ilbc`), and the factor has
 not been confirmed against real files.
 
 Not supported yet (reported as `unknown`): Ogg (Vorbis, Opus, Ogg FLAC,
-Speex), raw AAC (ADTS), AMR, CAF, WebM/Matroska, WMA, MP1/MP2. Pull requests
-welcome.
+Speex), raw AAC (ADTS), AMR, CAF, WebM/Matroska, WMA, MP1/MP2. The package
+is in maintenance, so new formats are not planned for now.

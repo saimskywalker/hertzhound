@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
+import '../domain/types.dart';
 import 'bytes.dart';
 import 'chunks.dart';
-import 'types.dart';
 
 const int _sizeUnset = 0xFFFFFFFF;
 

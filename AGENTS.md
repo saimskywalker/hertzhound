@@ -8,21 +8,37 @@ breaks one cannot be merged.
 ## What hertzhound is
 
 A pure Dart library and CLI that finds the real audio format and duration of
-a file from its header bytes. The parsers live in `lib/src/` (`wav.dart`,
-`flac.dart`, `mp3.dart`, `aiff.dart`, `mp4.dart`, dispatched by `sniff.dart`);
-`dart:io` helpers, including `PlaybackAliases`, live in `lib/src/io/`; the CLI
-is `bin/hertzhound.dart`. The package is in maintenance: new features are on
-hold.
+a file from its header bytes. The package is in maintenance: new features are
+on hold.
+
+The code under `lib/src/` is layered; a folder may only import from folders
+above it in this list:
+
+| Folder | Holds | I/O |
+|---|---|---|
+| `domain/` | `AudioFormat`, `AudioProbe`, `DurationAccuracy`, `ProbeNote`, `extensionOf` | none |
+| `parsers/` | `ByteReader` and the integer readers (`bytes.dart`), the RIFF/IFF `ChunkWalker` (`chunks.dart`), and one parser per format: `wav.dart`, `flac.dart`, `mp3.dart`, `aiff.dart`, `mp4.dart` | none |
+| `sniffing/` | `sniff.dart`: the `sniff*` entry points, format dispatch, the async block cache and the stream source | none |
+| `reporting/` | `cli_report.dart`: the text the CLI prints for a file, and `displayName`, which makes file names safe to print | none |
+| `io/` | `sniffFile`, `sniffFileSync` and `PlaybackAliases` | reads files; `PlaybackAliases` writes and deletes its copies |
+
+`bin/hertzhound.dart` is the CLI: arguments, `sniffFile`, stdout, stderr and
+exit codes. `lib/hertzhound.dart` (every platform, including the web) and
+`lib/hertzhound_io.dart` (adds `io/`) are the public libraries.
+`test/architecture_test.dart` checks the import order, that only `io/` imports
+`dart:io`, that nothing opens a network connection, and that only
+`PlaybackAliases` writes or deletes files.
 
 Read before you touch:
 
 - a parser: the "Ground rules" section of CONTRIBUTING.md, `doc/formats.md`,
   and the synthetic corpus in `test/support/writers.dart` and
   `test/support/build.dart`.
-- byte reads: `ByteReader` in `lib/src/bytes.dart` (it enforces the per-probe
-  read budget) and the fuzzer in `test/support/fuzz.dart`.
-- the public API or the CLI: `doc/api.md`, `lib/hertzhound.dart` and
-  `lib/hertzhound_io.dart`.
+- byte reads: `ByteReader` in `lib/src/parsers/bytes.dart` (it enforces the
+  per-probe read budget) and the fuzzer in `test/support/fuzz.dart`.
+- the public API or the CLI: `doc/api.md`, `lib/hertzhound.dart`,
+  `lib/hertzhound_io.dart` and `lib/src/reporting/cli_report.dart`. File
+  names reach the CLI output only through `displayName`.
 
 ## Commands
 
@@ -71,7 +87,8 @@ Stop and ask the person you work for to provide them:
 - Parsers never throw on input, bound every loop, read only through
   `ByteReader`, and never report a guess as exact.
 - Web-safe arithmetic in `lib/`: no shifts into bit 31 or above, no 64-bit
-  masks. `dart:io` only in `lib/src/io/` and `bin/`.
+  masks. `dart:io` only in `lib/src/io/` and `bin/`
+  (`test/architecture_test.dart` checks it).
 - Public API has doc comments (`public_member_api_docs`). Other comments are
   sparse: only where the code is not self-evident. Do not add comments, doc
   comments or type annotations to code you did not change.

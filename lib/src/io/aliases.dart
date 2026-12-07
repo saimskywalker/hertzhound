@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:math';
 
-import '../types.dart';
+import '../domain/types.dart';
 import 'files.dart';
 
 /// What [PlaybackAliases.prepare] did.
@@ -74,6 +74,11 @@ final class PlaybackFile {
 ///   space a device has.
 /// * A copy rather than a symbolic link: whether a platform player resolves
 ///   a link before inferring the type is not something a test can promise.
+/// * Use a folder only your app can write to. A copy keeps the original's
+///   permissions, but in a folder other users can write to, they can delete
+///   or replace it before the player opens it. On Linux,
+///   [Directory.systemTemp] is usually `/tmp`, which every user can write
+///   to, so another user could create the folder first.
 final class PlaybackAliases {
   /// Uses [directoryPath], which should be dedicated to this helper (for
   /// example a sub-directory of the app's temporary directory). It is
@@ -83,7 +88,9 @@ final class PlaybackAliases {
 
   /// Uses a sub-directory named [folderName] of [Directory.systemTemp]. In a
   /// Flutter app, prefer a folder under `getTemporaryDirectory()` from
-  /// `path_provider`.
+  /// `path_provider`. On a Linux machine shared with other users, pass a
+  /// folder in the user's home directory instead (see the class
+  /// documentation).
   factory PlaybackAliases.inSystemTemp({
     String folderName = 'hertzhound_playback',
     int maxBytes = defaultMaxBytes,

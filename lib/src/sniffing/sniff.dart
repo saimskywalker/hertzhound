@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'aiff.dart';
-import 'bytes.dart';
-import 'flac.dart';
-import 'mp3.dart';
-import 'mp4.dart';
-import 'types.dart';
-import 'wav.dart';
+import '../domain/types.dart';
+import '../parsers/aiff.dart';
+import '../parsers/bytes.dart';
+import '../parsers/flac.dart';
+import '../parsers/mp3.dart';
+import '../parsers/mp4.dart';
+import '../parsers/wav.dart';
 
 /// Reads up to `length` bytes at `offset`, synchronously. May return fewer
 /// bytes, or none, at the end of the data. Must not throw for an offset past

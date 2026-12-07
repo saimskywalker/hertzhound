@@ -1,0 +1,12 @@
+.dart_tool/
+build/
+pubspec.lock
+doc/api/
+coverage/
+.DS_Store
+.idea/
+*.iml
+.vscode/
+
+# Images used only by the GitHub README
+doc/images/

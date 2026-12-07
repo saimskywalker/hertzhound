@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:hertzhound/hertzhound_io.dart';
+import 'package:hertzhound/src/reporting/cli_report.dart';
 
 /// Prints what each file's bytes say it is.
 ///
@@ -12,27 +14,30 @@ Future<void> main(List<String> args) async {
     exitCode = args.isEmpty ? 2 : 0;
     return;
   }
+  // A reader that goes away early (`hertzhound *.wav | head -1`) is an I/O
+  // error: stop and exit with 2 instead of an unhandled exception.
+  var outputClosed = false;
+  unawaited(
+    stdout.done.then<void>(
+      (_) {},
+      onError: (Object _) {
+        outputClosed = true;
+        exitCode = 2;
+      },
+    ),
+  );
   var lies = false;
   var failed = false;
   for (final path in args) {
+    if (outputClosed) return;
     try {
       final probe = await sniffFile(path);
-      final lie = probe.extensionLies(path);
-      lies |= lie;
-      final duration = probe.duration == null
-          ? 'unknown'
-          : '${probe.duration} (${probe.durationAccuracy!.name})';
-      stdout.writeln(
-        '$path\n'
-        '  format:   ${probe.format.name}${probe.codec == null ? '' : ' / ${probe.codec}'}\n'
-        '  duration: $duration\n'
-        '${lie ? '  WARNING:  the extension lies; this is a .${probe.format.extension} file\n' : ''}'
-        '${probe.notes.isEmpty ? '' : '  notes:    ${probe.notes.map((n) => n.name).join(', ')}\n'}',
-      );
+      lies |= probe.extensionLies(path);
+      stdout.writeln(describeFile(path, probe));
     } on FileSystemException catch (e) {
       failed = true;
-      stderr.writeln('$path: ${e.message}');
+      stderr.writeln('${displayName(path)}: ${e.message}');
     }
   }
-  exitCode = failed ? 2 : (lies ? 1 : 0);
+  if (!outputClosed) exitCode = failed ? 2 : (lies ? 1 : 0);
 }
