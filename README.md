@@ -186,9 +186,10 @@ stdout as an object with `path` and `error`) and wins over a lie.
   could create the folder first and delete or replace the copies.
 - **File names cannot steer your terminal or CI.** The command line prints
   control characters, escape sequences and bidirectional-text controls in a
-  name as `\n`, `\u{1b}`, `\u{202e}` and so on, and escapes a leading `::`,
-  so a downloaded file's name cannot fake an extension on screen or run
-  GitHub Actions workflow commands. `--json` output is plain ASCII.
+  name as `\n`, `\u{1b}`, `\u{202e}` and so on, and escapes a leading
+  `::` and any `##[`, so a downloaded file's name cannot fake an extension
+  on screen or run GitHub Actions workflow commands. `--json` output is
+  plain ASCII.
 
 Report a security problem privately, as
 [SECURITY.md](https://github.com/saimskywalker/hertzhound/blob/main/SECURITY.md)

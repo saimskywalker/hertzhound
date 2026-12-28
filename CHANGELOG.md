@@ -2,7 +2,8 @@
 
 ## 0.2.0
 
-The library API and the command line's text output are unchanged. `--json`,
+The library API is unchanged, and so is the command line's text output for
+ordinary file names. `--json`,
 `--version` and `--` used to be read as file names; to check a file with
 such a name, write `./--json` or put it after `--`.
 
@@ -19,6 +20,13 @@ such a name, write `./--json` or put it after `--`.
 
 - The command line exits with 2 instead of crashing (exit code 255) when
   stderr is closed early, or stdout is while it prints the usage text.
+
+### Security
+
+- `##[` in a file name is printed as `\u{23}#[`, and as `\u0023#[` with
+  `--json`. GitHub Actions runs `##[command]` anywhere in a log line, not
+  only at its start like `::command::`, so a file named
+  `x ##[error]fake.wav` could add a fake annotation.
 
 ### Tests
 
