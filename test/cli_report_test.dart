@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:hertzhound/hertzhound.dart';
 import 'package:hertzhound/src/reporting/cli_report.dart';
 import 'package:test/test.dart';
@@ -42,6 +44,50 @@ void main() {
       expect(displayName('  ::add-mask::x.wav'), r'  \u{3a}:add-mask::x.wav');
       final shown = displayName('a\n::warning::x.wav');
       expect(shown.split('\n'), hasLength(1));
+    });
+  });
+
+  group('JSON lines', () {
+    final wav = sniffBytes(simpleWav());
+
+    test('hold every documented field', () {
+      expect(jsonDecode(describeFileJson('take_03.mp3', wav)), {
+        'path': 'take_03.mp3',
+        'format': 'wav',
+        'codec': 'pcm',
+        'durationMicroseconds': wav.duration!.inMicroseconds,
+        'durationAccuracy': 'exact',
+        'extensionLies': true,
+        'notes': <String>[],
+      });
+      expect(jsonDecode(describeFileJson('x.mp3', AudioProbe.unknown)), {
+        'path': 'x.mp3',
+        'format': 'unknown',
+        'codec': null,
+        'durationMicroseconds': null,
+        'durationAccuracy': null,
+        'extensionLies': false,
+        'notes': <String>[],
+      });
+    });
+
+    test('are printable ASCII and give any path back unchanged', () {
+      for (final path in [
+        r'C:\Users\someone\"quoted".wav',
+        'a\nb\rc\td\x00\x1b[2J\x7f\u009b.wav',
+        'música/曲/🎵.flac',
+        'song\u202Evaw.mp3',
+        'ls\u2028x.wav',
+        'lone\uD800.wav',
+      ]) {
+        for (final line in [
+          describeFileJson(path, wav),
+          describeErrorJson(path, 'Cannot open file'),
+        ]) {
+          expect(line, matches(RegExp(r'^[\x20-\x7e]+$')));
+          expect((jsonDecode(line) as Map)['path'], path);
+        }
+      }
     });
   });
 

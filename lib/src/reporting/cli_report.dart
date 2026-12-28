@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../domain/types.dart';
 
 /// The block the command-line tool prints for the file at [path]: the name,
@@ -14,6 +16,32 @@ String describeFile(String path, AudioProbe probe) {
       '${lie ? '  WARNING:  the extension lies; this is a .${probe.format.extension} file\n' : ''}'
       '${probe.notes.isEmpty ? '' : '  notes:    ${probe.notes.map((n) => n.name).join(', ')}\n'}';
 }
+
+/// The line `--json` prints for the file at [path]: one JSON object.
+String describeFileJson(String path, AudioProbe probe) => _jsonLine({
+  'path': path,
+  'format': probe.format.name,
+  'codec': probe.codec,
+  'durationMicroseconds': probe.duration?.inMicroseconds,
+  'durationAccuracy': probe.durationAccuracy?.name,
+  'extensionLies': probe.extensionLies(path),
+  'notes': [for (final note in probe.notes) note.name],
+});
+
+/// The line `--json` prints for a file at [path] that cannot be read.
+String describeErrorJson(String path, String error) =>
+    _jsonLine({'path': path, 'error': error});
+
+/// [value] as ASCII-only JSON. A reader gets the exact path back, whatever
+/// the console's code page, and no control or bidirectional character
+/// reaches the terminal.
+String _jsonLine(Map<String, Object?> value) =>
+    jsonEncode(value).replaceAllMapped(
+      _notPrintableAscii,
+      (m) => '\\u${m[0]!.codeUnitAt(0).toRadixString(16).padLeft(4, '0')}',
+    );
+
+final _notPrintableAscii = RegExp(r'[^\x20-\x7e]');
 
 /// [name] made safe to print as the start of a line in a terminal or a CI
 /// log.

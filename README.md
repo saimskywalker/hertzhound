@@ -151,13 +151,25 @@ interview.m4a
   duration: 0:00:07.000000 (exact)
 ```
 
+For scripts, `--json` prints one object per file, one per line
+([fields](https://github.com/saimskywalker/hertzhound/blob/main/doc/api.md#--json)):
+
+```text
+$ hertzhound --json take_03.mp3
+{"path":"take_03.mp3","format":"wav","codec":"pcm","durationMicroseconds":250000,"durationAccuracy":"exact","extensionLies":true,"notes":[]}
+```
+
+`--version` prints the version, and `--` ends the options, for names that
+start with a dash.
+
 | Exit code | Meaning |
 |:---:|---|
-| `0` | No extension lies (a name without one, or bytes it does not recognise, is not a lie), or `--help` |
+| `0` | No extension lies (a name without one, or bytes it does not recognise, is not a lie), `--help` or `--version` |
 | `1` | At least one extension lies |
 | `2` | A file cannot be read (missing, a folder, no permission, a named pipe), no arguments, or the output was closed early |
 
-A read error is printed on stderr as `<name>: <reason>` and wins over a lie.
+A read error is printed on stderr as `<name>: <reason>` (with `--json`, on
+stdout as an object with `path` and `error`) and wins over a lie.
 
 ## Your data
 
@@ -176,7 +188,7 @@ A read error is printed on stderr as `<name>: <reason>` and wins over a lie.
   control characters, escape sequences and bidirectional-text controls in a
   name as `\n`, `\u{1b}`, `\u{202e}` and so on, and escapes a leading `::`,
   so a downloaded file's name cannot fake an extension on screen or run
-  GitHub Actions workflow commands.
+  GitHub Actions workflow commands. `--json` output is plain ASCII.
 
 Report a security problem privately, as
 [SECURITY.md](https://github.com/saimskywalker/hertzhound/blob/main/SECURITY.md)
