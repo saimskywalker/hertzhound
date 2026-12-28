@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:hertzhound/hertzhound.dart';
 import 'package:hertzhound/src/reporting/cli_report.dart';
 import 'package:test/test.dart';
@@ -40,8 +42,64 @@ void main() {
     test('a GitHub Actions workflow command cannot start a line', () {
       expect(displayName('::error::x.wav'), r'\u{3a}:error::x.wav');
       expect(displayName('  ::add-mask::x.wav'), r'  \u{3a}:add-mask::x.wav');
+      expect(displayName('\u00a0\u3000::error::x.wav'), contains(r'\u{3a}:'));
       final shown = displayName('a\n::warning::x.wav');
       expect(shown.split('\n'), hasLength(1));
+    });
+  });
+
+  test('a ##[command] cannot appear anywhere in the text', () {
+    expect(displayName('##[error]x.wav'), r'\u{23}#[error]x.wav');
+    expect(displayName('a ##[b]##[c].wav'), r'a \u{23}#[b]\u{23}#[c].wav');
+    expect(displayName('###[error]x.wav'), isNot(contains('##[')));
+    expect(displayName('take #1 ##2 [live].wav'), 'take #1 ##2 [live].wav');
+    const probe = AudioProbe(format: AudioFormat.aifc, codec: '##[e');
+    expect(describeFile('a.aifc', probe), isNot(contains('##[')));
+  });
+
+  group('JSON lines', () {
+    final wav = sniffBytes(simpleWav());
+
+    test('hold every documented field', () {
+      expect(jsonDecode(describeFileJson('take_03.mp3', wav)), {
+        'path': 'take_03.mp3',
+        'format': 'wav',
+        'codec': 'pcm',
+        'durationMicroseconds': wav.duration!.inMicroseconds,
+        'durationAccuracy': 'exact',
+        'extensionLies': true,
+        'notes': <String>[],
+      });
+      expect(jsonDecode(describeFileJson('x.mp3', AudioProbe.unknown)), {
+        'path': 'x.mp3',
+        'format': 'unknown',
+        'codec': null,
+        'durationMicroseconds': null,
+        'durationAccuracy': null,
+        'extensionLies': false,
+        'notes': <String>[],
+      });
+    });
+
+    test('are printable ASCII and give any path back unchanged', () {
+      for (final path in [
+        r'C:\Users\someone\"quoted".wav',
+        'a\nb\rc\td\x00\x1b[2J\x7f\u009b.wav',
+        'música/曲/🎵.flac',
+        'song\u202Evaw.mp3',
+        'ls\u2028x.wav',
+        'lone\uD800.wav',
+        '##[error]a ###[b] \\##[c].wav',
+      ]) {
+        for (final line in [
+          describeFileJson(path, wav),
+          describeErrorJson(path, 'Cannot open file'),
+        ]) {
+          expect(line, matches(RegExp(r'^[\x20-\x7e]+$')));
+          expect(line, isNot(contains('##[')));
+          expect((jsonDecode(line) as Map)['path'], path);
+        }
+      }
     });
   });
 

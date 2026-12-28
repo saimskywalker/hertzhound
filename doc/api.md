@@ -76,4 +76,35 @@ The exit code is 0 when every name tells the truth, 1 if any extension lies,
 and 2 if a file cannot be read (or on a usage error, or when the output is
 closed early, as in `hertzhound *.mp3 | head -1`). Control characters in a
 file name are printed as escapes such as `\n` and `\u{1b}`, and a leading
-`::` as `\u{3a}:`, so names cannot drive the terminal or a CI log.
+`::` as `\u{3a}:` and any `##[` as `\u{23}#[`, so names cannot drive the terminal or a CI log.
+
+`hertzhound --version` prints the version. `--` ends the options: after it,
+a name such as `--json` is a file.
+
+### `--json`
+
+One JSON object per file, one per line, in the order given:
+
+```sh
+hertzhound --json -- *.mp3 | jq -r 'select(.extensionLies) | .path'
+```
+
+```json
+{"path":"take_03.mp3","format":"wav","codec":"pcm","durationMicroseconds":250000,"durationAccuracy":"exact","extensionLies":true,"notes":[]}
+{"path":"gone.mp3","error":"Cannot open file"}
+```
+
+| Field | Value |
+|---|---|
+| `path` | The name as you passed it. |
+| `format` | The `AudioFormat` name, `unknown` when the bytes match none. |
+| `codec` | As in `AudioProbe.codec`, or `null`. |
+| `durationMicroseconds` | Whole microseconds, or `null`. |
+| `durationAccuracy` | `exact` or `estimated`; `null` when there is no duration. |
+| `extensionLies` | Whether the extension contradicts the bytes. |
+| `notes` | `ProbeNote` names; may be empty. |
+| `error` | Only with `path`: why the file cannot be read. |
+
+Everything outside printable ASCII, and the first `#` of `##[`, is written
+as `\uXXXX`; a JSON parser gives back the original name. Read errors go to stdout with the other lines,
+and the exit codes are the same as without `--json`.

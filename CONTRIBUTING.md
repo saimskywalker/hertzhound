@@ -39,7 +39,7 @@ of `dart format .`. It also runs the web-safe tests in Chrome
 | `lib/src/domain/` | `AudioFormat`, `AudioProbe` and the other public value types |
 | `lib/src/parsers/` | `ByteReader`, the chunk walker, and one parser per format |
 | `lib/src/sniffing/` | the `sniff*` functions and the async driver |
-| `lib/src/reporting/` | the text the CLI prints |
+| `lib/src/reporting/` | the text and JSON the CLI prints, and the version |
 | `lib/src/io/` | `sniffFile`, `sniffFileSync` and `PlaybackAliases`, the only code that uses `dart:io` |
 | `bin/hertzhound.dart` | the CLI: arguments, output and exit codes |
 

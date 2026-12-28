@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../domain/types.dart';
 
 /// The block the command-line tool prints for the file at [path]: the name,
@@ -9,11 +11,39 @@ String describeFile(String path, AudioProbe probe) {
       ? 'unknown'
       : '${probe.duration} (${probe.durationAccuracy!.name})';
   return '${displayName(path)}\n'
-      '  format:   ${probe.format.name}${probe.codec == null ? '' : ' / ${probe.codec}'}\n'
+      '  format:   ${probe.format.name}${probe.codec == null ? '' : ' / ${displayName(probe.codec!)}'}\n'
       '  duration: $duration\n'
       '${lie ? '  WARNING:  the extension lies; this is a .${probe.format.extension} file\n' : ''}'
       '${probe.notes.isEmpty ? '' : '  notes:    ${probe.notes.map((n) => n.name).join(', ')}\n'}';
 }
+
+/// The line `--json` prints for the file at [path]: one JSON object.
+String describeFileJson(String path, AudioProbe probe) => _jsonLine({
+  'path': path,
+  'format': probe.format.name,
+  'codec': probe.codec,
+  'durationMicroseconds': probe.duration?.inMicroseconds,
+  'durationAccuracy': probe.durationAccuracy?.name,
+  'extensionLies': probe.extensionLies(path),
+  'notes': [for (final note in probe.notes) note.name],
+});
+
+/// The line `--json` prints for a file at [path] that cannot be read.
+String describeErrorJson(String path, String error) =>
+    _jsonLine({'path': path, 'error': error});
+
+/// [value] as ASCII-only JSON. A reader gets the exact path back, whatever
+/// the console's code page, and no control or bidirectional character
+/// reaches the terminal. `##[`, which can only occur inside a string, is
+/// escaped for the reason [displayName] gives.
+String _jsonLine(Map<String, Object?> value) => jsonEncode(value)
+    .replaceAllMapped(
+      _notPrintableAscii,
+      (m) => '\\u${m[0]!.codeUnitAt(0).toRadixString(16).padLeft(4, '0')}',
+    )
+    .replaceAll('##[', r'\u0023#[');
+
+final _notPrintableAscii = RegExp(r'[^\x20-\x7e]');
 
 /// [name] made safe to print as the start of a line in a terminal or a CI
 /// log.
@@ -24,7 +54,8 @@ String describeFile(String path, AudioProbe probe) {
 /// make `song.wav` display as something else, are printed as `\n`, `\r`,
 /// `\t` or `\u{...}`. A name that starts with `::` (after any spaces) has its
 /// first colon printed as `\u{3a}`, because GitHub Actions runs such a log
-/// line as a workflow command. Every other name is printed unchanged.
+/// line as a workflow command. It also runs `##[command]` anywhere in a line,
+/// so `##[` is printed as `\u{23}#[`. Every other name is printed unchanged.
 String displayName(String name) {
   final out = StringBuffer();
   for (final rune in name.runes) {
@@ -39,7 +70,7 @@ String displayName(String name) {
       _ => '\\u{${rune.toRadixString(16)}}',
     });
   }
-  final shown = out.toString();
+  final shown = out.toString().replaceAll('##[', r'\u{23}#[');
   final indent = shown.length - shown.trimLeft().length;
   if (shown.startsWith('::', indent)) {
     return '${shown.substring(0, indent)}\\u{3a}${shown.substring(indent + 1)}';

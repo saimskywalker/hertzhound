@@ -6,7 +6,7 @@ Fixes land on the latest minor release only.
 
 | Version | Supported |
 |---|---|
-| 0.1.x | Yes |
+| 0.2.x | Yes |
 | Older | No |
 
 ## Reporting a vulnerability
@@ -43,7 +43,7 @@ Useful things to include:
 - It opens no network connection and sends no telemetry.
   `test/architecture_test.dart` fails if code that does is added.
 - The command line prints the names you pass it and what the headers say,
-  nothing else. Control characters and a leading `::` in a name are escaped,
+  nothing else. Control characters, a leading `::` and any `##[` are escaped,
   so a file name cannot drive the terminal or a GitHub Actions log.
 
 ## What to expect

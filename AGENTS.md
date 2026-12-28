@@ -19,7 +19,7 @@ above it in this list:
 | `domain/` | `AudioFormat`, `AudioProbe`, `DurationAccuracy`, `ProbeNote`, `extensionOf` | none |
 | `parsers/` | `ByteReader` and the integer readers (`bytes.dart`), the RIFF/IFF `ChunkWalker` (`chunks.dart`), and one parser per format: `wav.dart`, `flac.dart`, `mp3.dart`, `aiff.dart`, `mp4.dart` | none |
 | `sniffing/` | `sniff.dart`: the `sniff*` entry points, format dispatch, the async block cache and the stream source | none |
-| `reporting/` | `cli_report.dart`: the text the CLI prints for a file, and `displayName`, which makes file names safe to print | none |
+| `reporting/` | `cli_report.dart`: the text or JSON line the CLI prints for a file, and `displayName`, which makes file names safe to print | none |
 | `io/` | `sniffFile`, `sniffFileSync` and `PlaybackAliases` | reads files; `PlaybackAliases` writes and deletes its copies |
 
 `bin/hertzhound.dart` is the CLI: arguments, `sniffFile`, stdout, stderr and
@@ -38,7 +38,8 @@ Read before you touch:
   per-probe read budget) and the fuzzer in `test/support/fuzz.dart`.
 - the public API or the CLI: `doc/api.md`, `lib/hertzhound.dart`,
   `lib/hertzhound_io.dart` and `lib/src/reporting/cli_report.dart`. File
-  names reach the CLI output only through `displayName`.
+  names reach the CLI output only through `displayName` or, with `--json`,
+  the ASCII-only JSON encoder there.
 
 ## Commands
 

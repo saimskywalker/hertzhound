@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.2.0
+
+The library API is unchanged, and so is the command line's text output for
+ordinary file names. `--json`,
+`--version` and `--` used to be read as file names; to check a file with
+such a name, write `./--json` or put it after `--`.
+
+### Added
+
+- `hertzhound --json` prints one JSON object per file, one per line, for
+  scripts and CI. A file that cannot be read gives an object with `path` and
+  `error`. The exit codes are the same as without it (#3).
+- `hertzhound --version` prints the package version (#2).
+- `--` ends the options, so `hertzhound -- *` checks every file even when a
+  name looks like an option.
+
+### Fixed
+
+- The command line exits with 2 instead of crashing (exit code 255) when
+  stderr is closed early, or stdout is while it prints the usage text.
+
+### Security
+
+- `##[` in a file name is printed as `\u{23}#[`, and as `\u0023#[` with
+  `--json`. GitHub Actions runs `##[command]` anywhere in a log line, not
+  only at its start like `::command::`, so a file named
+  `x ##[error]fake.wav` could add a fake annotation.
+
+### Tests
+
+- `test/cli_test.dart` runs the command line and checks its output and
+  exit codes (#1).
+
 ## 0.1.1
 
 Bug and security fixes. The public API, the parsers' results and the
